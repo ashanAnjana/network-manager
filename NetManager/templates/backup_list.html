@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Configuration Backups - {{ device.name }}</h2>
+            <p class="text-muted">Manage backup versions and restore previous configurations</p>
+            <hr>
+        </div>
+    </div>
+
+    <!-- Create Backup Button -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <form method="post" action="{% url 'devices:Create-Backup' device.id %}">
+                {% csrf_token %}
+                <div class="input-group">
+                    <input type="text" name="description" class="form-control" 
+                           placeholder="Backup description (optional)" maxlength="500">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create New Backup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Backup List -->
+    <div class="row">
+        <div class="col-md-12">
+            {% if backups %}
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Backup History (Last 10 versions)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Created</th>
+                                <th>Created By</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for backup in backups %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info">v{{ backup.version }}</span>
+                                    {% if forloop.first %}
+                                    <span class="badge bg-success">Latest</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ backup.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>{{ backup.user.username }}</td>
+                                <td>{{ backup.description|default:"No description" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <!-- Download -->
+                                        {% if backup.file %}
+                                        <a href="{{ backup.file.url }}" class="btn btn-outline-secondary" 
+                                           download title="Download">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        {% endif %}
+                                        
+                                        <!-- Rollback -->
+                                        <a href="{% url 'devices:Rollback' device.id backup.id %}" 
+                                           class="btn btn-outline-warning" title="Rollback to this version">
+                                            <i class="fas fa-undo"></i> Rollback
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Compare Backups -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Compare Backup Versions</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'devices:Backup-Diff' device.id %}">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label>Select First Version:</label>
+                                <select name="backup1" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    {% for backup in backups %}
+                                    <option value="{{ backup.id }}">
+                                        v{{ backup.version }} - {{ backup.created_at|date:"Y-m-d H:i" }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label>Select Second Version:</label>
+                                <select name="backup2" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    {% for backup in backups %}
+                                    <option value="{{ backup.id }}">
+                                        v{{ backup.version }} - {{ backup.created_at|date:"Y-m-d H:i" }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-code-branch"></i> Compare
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No backups found. Create your first backup above.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="{% url 'devices:Device-Details' device.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Device
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
