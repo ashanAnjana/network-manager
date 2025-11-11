@@ -2,18 +2,19 @@
 
 <body>
 {% load static %}
-{% include "navbar.html" %}
+{% include "sidebar.html" %}
 
-<div class="jumbotron jumbotron-fluid mb-0" style="background-color: #1c1f22">
-    <div class="container" style="min-width: 100%">
-        {% block jumbotron %}
+<div class="main-wrapper">
+    <div class="jumbotron jumbotron-fluid mb-0" style="background: linear-gradient(135deg, rgba(30, 60, 114, 0.95) 0%, rgba(42, 82, 152, 0.95) 100%); border-radius: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+        <div class="container" style="min-width: 100%">
+            {% block jumbotron %}
 
-        {% endblock %}
+            {% endblock %}
+        </div>
     </div>
-</div>
 
-<!-- Main -->
-<main class="main container-fluid">
+    <!-- Main -->
+    <main class="main container-fluid">
 
     <div class="widgets-grid">
         <!-- Alert Response Message -->
@@ -47,5 +48,6 @@
 {% endblock %}
 
 {% include "footer.html" %}
+</div>
 </body>
 </html>
